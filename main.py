@@ -4,7 +4,8 @@ from random import randint
 CELL_SIZE = 20
 GRID_WIDTH = 30
 GRID_HEIGHT = 20
-screen = pygame.display.set_mode((GRID_WIDTH * CELL_SIZE, GRID_HEIGHT * CELL_SIZE))
+WITDH = CELL_SIZE * GRID_WIDTH
+HEIGHT = CELL_SIZE * GRID_HEIGHT
 
 def random_position():
     return randint(0, GRID_WIDTH - 1), randint(0, GRID_HEIGHT - 1)
@@ -89,7 +90,8 @@ class Food(Entity):
 
 
 pygame.init()
-screen = pygame.display.set_mode((600, 400))
+screen = pygame.display.set_mode((WITDH, HEIGHT))
+pygame.display.set_caption('SNAKE')
 clock = pygame.time.Clock()
 running = True
 
@@ -97,36 +99,53 @@ running = True
 snake = Snake(10, 10, (0, 255, 0))
 food = Food()
 
+gameover_font = pygame.font.Font('font/daydream_3/Daydream DEMO.otf', 32)
+text_font = pygame.font.Font('font/consola_mono/ConsolaMono-Book.ttf', 16)
+
+gameover_text = gameover_font.render('Game Over', True, (255, 255, 255))
+text = text_font.render('Appuyer sur Y pour recommencer ou N pour quitter', True, (255, 255, 255))
+
+gameover_rect = gameover_text.get_rect(center=(WITDH // 2, HEIGHT // 2))
+text_rect = text.get_rect(center=(WITDH // 2 , HEIGHT // 2 + 40))
+
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
         elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_z:
-                snake.set_direction(0, -1)
-            elif event.key == pygame.K_q:
-                snake.set_direction(-1, 0)
-            elif event.key == pygame.K_s:
-                snake.set_direction(0, 1)
-            elif event.key == pygame.K_d:
-                snake.set_direction(1, 0)
+            if snake.life:
+                if event.key == pygame.K_z:
+                    snake.set_direction(0, -1)
+                elif event.key == pygame.K_q:
+                    snake.set_direction(-1, 0)
+                elif event.key == pygame.K_s:
+                    snake.set_direction(0, 1)
+                elif event.key == pygame.K_d:
+                    snake.set_direction(1, 0)
+            else:
+                if event.key == pygame.K_y:
+                    snake = Snake(10, 10, (0, 255, 0))
+                    food = Food()
+                elif event.key == pygame.K_n:
+                    running = False
+
+    if snake.life:
+        snake.update(screen)
+
+        if snake.head() == food.position():
+            snake.grow()
+            food.eaten(snake.body())
         
-
-    
-    snake.update(screen)
-
-    if snake.head() == food.position():
-        snake.grow()
-        food.eaten(snake.body())
-    
-    screen.fill((0, 0, 0))
-    food.draw(screen)  
-    snake.draw(screen)  
+        screen.fill((0, 0, 0))
+        food.draw(screen)  
+        snake.draw(screen)
+    else:
+        screen.blit(gameover_text, gameover_rect)
+        screen.blit(text, text_rect)
 
     pygame.display.flip()
     clock.tick(MovingEntity.DEFAULT_SPEED)
 
-    if not snake.life:
-        running = False
+        
 
 pygame.quit()
