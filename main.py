@@ -1,10 +1,13 @@
 import pygame
+from random import randint
 
 CELL_SIZE = 20
 GRID_WIDTH = 30
 GRID_HEIGHT = 20
 screen = pygame.display.set_mode((GRID_WIDTH * CELL_SIZE, GRID_HEIGHT * CELL_SIZE))
 
+def random_position():
+    return randint(0, GRID_WIDTH - 1), randint(0, GRID_HEIGHT - 1)
 
 class Entity:
     def __init__(self, x, y, color):
@@ -33,6 +36,10 @@ class Snake(MovingEntity):
         self._body = [(x, y)]
         self._grow_pending = 2
 
+
+    def head(self):
+        return self._body[0]
+
     
     def grow(self, n=1):
         self._grow_pending += n
@@ -57,8 +64,15 @@ class Snake(MovingEntity):
             pygame.draw.rect(screen, self.color, cell)
 
 class Food(Entity):
-    def __init__(self, x, y, color):
-        super().__init__(x, y, color)
+    def __init__(self):
+        x, y = random_position()
+        super().__init__(x, y, (255, 0, 0))
+
+    def position(self):
+        return (self.x, self.y)
+    
+    def eaten(self):
+        self.x, self.y = random_position()
 
 
 
@@ -69,7 +83,7 @@ running = True
 
 
 snake = Snake(10, 10, (0, 255, 0))
-food = Food(5, 5, (255, 0, 0))
+food = Food()
 
 while running:
     for event in pygame.event.get():
@@ -84,8 +98,13 @@ while running:
                 snake.set_direction(0, 1)
             elif event.key == pygame.K_d:
                 snake.set_direction(1, 0)
-    
+        
     snake.update(screen)
+
+    if snake.head() == food.position():
+        snake.grow()
+        food.eaten()
+    
     screen.fill((0, 0, 0))
     food.draw(screen)  
     snake.draw(screen)  
