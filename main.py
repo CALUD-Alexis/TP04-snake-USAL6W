@@ -1,23 +1,19 @@
 import pygame
+from entities.Entity import Entity
 
-# pygame setup
-pygame.init()
-screen = pygame.display.set_mode((600, 400))
-clock = pygame.time.Clock()
 running = True
+WIDTH = 600
+HEIGHT = 400
+
+entity = Entity(WIDTH, HEIGHT)
+
 
 while running:
-    # poll for events
-    # pygame.QUIT event means the user clicked X to close your window
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
 
-    # RENDER YOUR GAME HERE
+    entity.clock.tick(60)
 
-    # flip() the display to put your work on screen
-    pygame.display.flip()
-
-    clock.tick(60)  # limits FPS to 60
 
 pygame.quit()
