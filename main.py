@@ -7,8 +7,11 @@ GRID_HEIGHT = 20
 WITDH = CELL_SIZE * GRID_WIDTH
 HEIGHT = CELL_SIZE * GRID_HEIGHT
 
-def random_position():
-    return randint(0, GRID_WIDTH - 1), randint(0, GRID_HEIGHT - 1)
+def random_position(body):
+    x, y = randint(0, GRID_WIDTH - 1), randint(0, GRID_HEIGHT - 1)
+    while (x, y) in body:
+        x, y = randint(0, GRID_WIDTH - 1), randint(0, GRID_HEIGHT - 1)
+    return x, y
 
 class Entity:
     def __init__(self, x, y, color):
@@ -37,6 +40,7 @@ class Snake(MovingEntity):
         self._body = [(x, y)]
         self._grow_pending = 2
         self.life = True
+        self._turned = False
 
 
     def head(self):
@@ -52,11 +56,13 @@ class Snake(MovingEntity):
 
     
     def set_direction(self, dx, dy):
-        if self._dx != dx and self._dy != dy:
+        if not self._turned and self._dx != dx and self._dy != dy:
             self._dx = dx
             self._dy = dy
+            self._turned = True
 
     def update(self, game):
+        self._turned = False
         x, y = self._body[0]
         new_x, new_y = x + self._dx, y + self._dy
 
@@ -76,17 +82,15 @@ class Snake(MovingEntity):
             pygame.draw.rect(screen, self.color, cell)
 
 class Food(Entity):
-    def __init__(self):
-        x, y = random_position()
+    def __init__(self, body):
+        x, y = random_position(body)
         super().__init__(x, y, (255, 0, 0))
 
     def position(self):
         return (self.x, self.y)
     
     def eaten(self, body):
-        self.x, self.y = random_position()
-        while self.position() in body:
-            self.x, self.y = random_position()
+        self.x, self.y = random_position(body)
 
 
 pygame.init()
@@ -97,7 +101,7 @@ running = True
 
 
 snake = Snake(10, 10, (0, 255, 0))
-food = Food()
+food = Food(snake.body())
 
 gameover_font = pygame.font.Font('font/daydream_3/Daydream DEMO.otf', 32)
 text_font = pygame.font.Font('font/consola_mono/ConsolaMono-Book.ttf', 16)
@@ -114,13 +118,15 @@ while running:
             running = False
         elif event.type == pygame.KEYDOWN:
             if snake.life:
-                if event.key == pygame.K_z:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key == pygame.K_z or event.key == pygame.K_UP:
                     snake.set_direction(0, -1)
-                elif event.key == pygame.K_q:
+                elif event.key == pygame.K_q or event.key == pygame.K_LEFT:
                     snake.set_direction(-1, 0)
-                elif event.key == pygame.K_s:
+                elif event.key == pygame.K_s or event.key == pygame.K_DOWN:
                     snake.set_direction(0, 1)
-                elif event.key == pygame.K_d:
+                elif event.key == pygame.K_d or event.key == pygame.K_RIGHT:
                     snake.set_direction(1, 0)
             else:
                 if event.key == pygame.K_y:
