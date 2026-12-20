@@ -35,14 +35,20 @@ class Snake(MovingEntity):
         super().__init__(x, y, color)
         self._body = [(x, y)]
         self._grow_pending = 2
+        self.life = True
 
 
     def head(self):
         return self._body[0]
+    
+
+    def body(self):
+        return (self._body)
 
     
     def grow(self, n=1):
         self._grow_pending += n
+
     
     def set_direction(self, dx, dy):
         if self._dx != dx and self._dy != dy:
@@ -51,8 +57,13 @@ class Snake(MovingEntity):
 
     def update(self, game):
         x, y = self._body[0]
-        new_head = (x + self._dx, y +self._dy)
-        self._body.insert(0, new_head)
+        new_x, new_y = x + self._dx, y + self._dy
+
+        if (new_x, new_y) in self._body or new_x < 0 or new_x >= GRID_WIDTH or new_y < 0 or new_y >= GRID_HEIGHT:
+            self.life = False
+            return
+        
+        self._body.insert(0, (new_x, new_y))
         if self._grow_pending == 0:
             self._body.pop()
         else:
@@ -71,9 +82,10 @@ class Food(Entity):
     def position(self):
         return (self.x, self.y)
     
-    def eaten(self):
+    def eaten(self, body):
         self.x, self.y = random_position()
-
+        while self.position() in body:
+            self.x, self.y = random_position()
 
 
 pygame.init()
@@ -99,11 +111,13 @@ while running:
             elif event.key == pygame.K_d:
                 snake.set_direction(1, 0)
         
+
+    
     snake.update(screen)
 
     if snake.head() == food.position():
         snake.grow()
-        food.eaten()
+        food.eaten(snake.body())
     
     screen.fill((0, 0, 0))
     food.draw(screen)  
@@ -111,5 +125,8 @@ while running:
 
     pygame.display.flip()
     clock.tick(MovingEntity.DEFAULT_SPEED)
+
+    if not snake.life:
+        running = False
 
 pygame.quit()
