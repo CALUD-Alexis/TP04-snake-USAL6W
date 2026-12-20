@@ -11,7 +11,8 @@ class Entity:
         self.y = y
 
     def update(self, game):
-        pass
+        self.x += self._dx
+        self.y += self._dy
 
     def draw(self, screen):
         cell = pygame.Rect(self.x * CELL_SIZE, self.y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
@@ -25,19 +26,14 @@ class MovingEntity(Entity):
         self._dx = 1
         self._dy = 0
 
-    def update(self, game):
-        self.x += self._dx
-        self.y += self._dy
-
-
 class Snake(MovingEntity):
     
     def set_direction(self, dx, dy):
-        self._dx = dx
-        self._dy = dy
+        if self._dx != dx and self._dy != dy:
+            self._dx = dx
+            self._dy = dy
         
 
-    
 
 pygame.init()
 screen = pygame.display.set_mode((600, 400))
