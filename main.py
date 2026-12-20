@@ -6,33 +6,51 @@ GRID_HEIGHT = 20
 screen = pygame.display.set_mode((GRID_WIDTH * CELL_SIZE, GRID_HEIGHT * CELL_SIZE))
 
 class Entity:
-    def __init__(self, x, y):
+    def __init__(self, x, y, color):
         self.x = x
         self.y = y
-
-    def update(self, game):
-        self.x += self._dx
-        self.y += self._dy
+        self.color = color
 
     def draw(self, screen):
         cell = pygame.Rect(self.x * CELL_SIZE, self.y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
-        pygame.draw.rect(screen, (255, 0, 0), cell)
+        pygame.draw.rect(screen, self.color, cell)
 
 class MovingEntity(Entity):
     DEFAULT_SPEED = 10
     
-    def __init__(self, x, y):
-        super().__init__(x, y)
+    def __init__(self, x, y, color):
+        super().__init__(x, y, color)
         self._dx = 1
         self._dy = 0
+        self.color = color
+    
+
+
 
 class Snake(MovingEntity):
+    def __init__(self, x, y, color):
+        super().__init__(x, y, color)
+        self._body = [(x, y), (x - 1, y), (x - 2, y)]
+        self._grow_pending = 0
     
     def set_direction(self, dx, dy):
         if self._dx != dx and self._dy != dy:
             self._dx = dx
             self._dy = dy
-        
+
+    def update(self, game):
+        x, y = self._body[0]
+        new_head = (x + self._dx, y +self._dy)
+        self._body.insert(0, new_head)
+        self._body.pop()
+    def draw(self, screen):
+        for x, y in self._body:
+            cell = pygame.Rect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
+            pygame.draw.rect(screen, self.color, cell)
+
+class Food(Entity):
+    def __init__(self, x, y, color):
+        super().__init__(x, y, color)
 
 
 pygame.init()
@@ -41,7 +59,8 @@ clock = pygame.time.Clock()
 running = True
 
 
-snake = Snake(0, 0)
+snake = Snake(10, 10, (0, 255, 0))
+food = Food(5, 5, (255, 0, 0))
 
 while running:
     for event in pygame.event.get():
@@ -59,6 +78,7 @@ while running:
     
     snake.update(screen)
     screen.fill((0, 0, 0))
+    food.draw(screen)  
     snake.draw(screen)  
 
     pygame.display.flip()
