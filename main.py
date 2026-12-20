@@ -1,19 +1,21 @@
+
+
 import pygame
-from entities.Entity import Entity
 
+pygame.init()
+screen = pygame.display.set_mode((600, 400))
+clock = pygame.time.Clock()
 running = True
-WIDTH = 600
-HEIGHT = 400
-
-entity = Entity(WIDTH, HEIGHT)
-
 
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
 
-    entity.clock.tick(60)
 
+
+    pygame.display.flip()
+
+    clock.tick(60)
 
 pygame.quit()
