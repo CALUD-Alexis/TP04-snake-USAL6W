@@ -5,6 +5,7 @@ GRID_WIDTH = 30
 GRID_HEIGHT = 20
 screen = pygame.display.set_mode((GRID_WIDTH * CELL_SIZE, GRID_HEIGHT * CELL_SIZE))
 
+
 class Entity:
     def __init__(self, x, y, color):
         self.x = x
@@ -14,6 +15,7 @@ class Entity:
     def draw(self, screen):
         cell = pygame.Rect(self.x * CELL_SIZE, self.y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
         pygame.draw.rect(screen, self.color, cell)
+
 
 class MovingEntity(Entity):
     DEFAULT_SPEED = 10
@@ -25,13 +27,15 @@ class MovingEntity(Entity):
         self.color = color
     
 
-
-
 class Snake(MovingEntity):
     def __init__(self, x, y, color):
         super().__init__(x, y, color)
-        self._body = [(x, y), (x - 1, y), (x - 2, y)]
-        self._grow_pending = 0
+        self._body = [(x, y)]
+        self._grow_pending = 2
+
+    
+    def grow(self, n=1):
+        self._grow_pending += n
     
     def set_direction(self, dx, dy):
         if self._dx != dx and self._dy != dy:
@@ -42,7 +46,11 @@ class Snake(MovingEntity):
         x, y = self._body[0]
         new_head = (x + self._dx, y +self._dy)
         self._body.insert(0, new_head)
-        self._body.pop()
+        if self._grow_pending == 0:
+            self._body.pop()
+        else:
+            self._grow_pending -= 1
+    
     def draw(self, screen):
         for x, y in self._body:
             cell = pygame.Rect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
@@ -51,6 +59,7 @@ class Snake(MovingEntity):
 class Food(Entity):
     def __init__(self, x, y, color):
         super().__init__(x, y, color)
+
 
 
 pygame.init()
