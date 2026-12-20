@@ -28,6 +28,15 @@ class MovingEntity(Entity):
     def update(self, game):
         self.x += self._dx
         self.y += self._dy
+
+
+class Snake(MovingEntity):
+    
+    def set_direction(self, dx, dy):
+        self._dx = dx
+        self._dy = dy
+        
+
     
 
 pygame.init()
@@ -36,16 +45,25 @@ clock = pygame.time.Clock()
 running = True
 
 
-test = MovingEntity(0, 0)
-test.update(screen)
+snake = Snake(0, 0)
 
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-
+        elif event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_z:
+                snake.set_direction(0, -1)
+            elif event.key == pygame.K_q:
+                snake.set_direction(-1, 0)
+            elif event.key == pygame.K_s:
+                snake.set_direction(0, 1)
+            elif event.key == pygame.K_d:
+                snake.set_direction(1, 0)
     
-    test.draw(screen)  
+    snake.update(screen)
+    screen.fill((0, 0, 0))
+    snake.draw(screen)  
 
     pygame.display.flip()
     clock.tick(MovingEntity.DEFAULT_SPEED)
