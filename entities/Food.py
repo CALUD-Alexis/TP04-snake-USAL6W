@@ -1,22 +1,40 @@
 from entities.Entity import Entity
-from random import randint
+from random import choice
 from settings import GRID_HEIGHT, GRID_WIDTH
 
 
-def random_pos(body):
-    x, y = randint(0, GRID_WIDTH - 1), randint(0, GRID_HEIGHT - 1)
-    while (x, y) in body:
-        x, y = randint(0, GRID_WIDTH - 1), randint(0, GRID_HEIGHT - 1)
-    return x, y
-
-
 class Food(Entity):
-    def __init__(self, body):
-        x, y = random_pos(body)
-        super().__init__(x, y, (255, 0, 0))
+    def __init__(self):
+        super().__init__(0, 0, (255, 0, 0))
+
+    
+    def respawn(self, occupied):
+
+        cells = []
+        x = 0
+
+        while x < GRID_WIDTH:
+            y = 0
+            while y < GRID_HEIGHT:
+                if (x, y) not in occupied:
+                    cells.append((x, y))
+                y += 1
+            x += 1
+        if not cells:
+            self.x, self.y = None, None
+            return False
+    
+        self.x, self.y = choice(cells)
+        return True
+
 
     def pos(self):
+        if self.x is None:
+            return None
         return (self.x, self.y)
-    
-    def eaten(self, body):
-        self.x, self.y = random_pos(body)
+
+
+    def draw(self, screen):
+        if self.x is None:
+            return
+        super().draw(screen)

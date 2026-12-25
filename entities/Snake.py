@@ -45,9 +45,11 @@ class Snake(MovingEntity):
             return
         
         self._body.insert(0, (new_x, new_y))
+
         if (new_x, new_y) == game.food.pos():
             game.score += 1
-            game.food.eaten(self._body)
+            if not game.food.respawn(self._body):
+                game.victory = True
         elif self._grow_pending > 0:
             self._grow_pending -= 1
         else:
