@@ -21,20 +21,20 @@ class Food(Entity):
                 y += 1
             x += 1
         if not cells:
-            self.x, self.y = None, None
+            self._x, self._y = None, None
             return False
     
-        self.x, self.y = choice(cells)
+        self._x, self._y = choice(cells)
         return True
 
 
     def pos(self):
-        if self.x is None:
+        if self._x is None:
             return None
-        return (self.x, self.y)
+        return (self._x, self._y)
 
 
-    def draw(self, screen):
-        if self.x is None:
+    def _draw(self, screen):
+        if self._x is None:
             return
-        super().draw(screen)
+        super()._draw(screen)

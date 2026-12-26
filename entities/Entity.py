@@ -4,13 +4,13 @@ from settings import CELL_SIZE
 
 class Entity:
     def __init__(self, x, y, color):
-        self.x = x
-        self.y = y
-        self.color = color
+        self._x = x
+        self._y = y
+        self._color = color
     
-    def update(self, game):
+    def _update(self, game):
         pass
 
-    def draw(self, screen):
-        cell = pygame.Rect(self.x * CELL_SIZE, self.y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
-        pygame.draw.rect(screen, self.color, cell)
+    def _draw(self, screen):
+        cell = pygame.Rect(self._x * CELL_SIZE, self._y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
+        pygame.draw.rect(screen, self._color, cell)

@@ -99,29 +99,8 @@ Ce qui est testé (17 tests) :
 
 ## Réponses aux questions
 
-**1. Quels sont les rôles respectifs de Snake, Food et Game ?**
-`Snake` gère son corps, sa direction, sa croissance et détecte ses collisions (murs, corps) quand il se déplace. `Food` connaît sa position et sait se replacer sur une case libre. `Game` initialise Pygame, possède le serpent et la nourriture, lit les événements clavier, appelle `update` / `draw` sur chaque entité, et gère le score et les états (en jeu, GAME OVER, victoire).
-
-**2. Donnez un exemple où l'accès direct à `snake._body` casse le jeu.**
-Si `Game` faisait `self.snake._body.clear()`, l'appel suivant à `head()` (`self._body[0]`) lèverait une `IndexError` et le jeu planterait. Autre exemple : `snake._body.append((0, 0))` ajoute un segment qui n'est pas collé au reste du corps, donc le serpent devient invalide (collision fantôme, longueur fausse). C'est pour ça que `body()` renvoie un tuple : on peut lire le corps sans pouvoir le modifier.
-
-**3. Quelle interface partagent Food et Snake ? Où est le polymorphisme ?**
-Les deux héritent d'`Entity` et exposent `update(game)` et `draw(screen)`. Le polymorphisme est dans `Game.update()` et `Game.draw()` : la boucle `for e in self.entities: e.update(self)` appelle la même méthode sur chaque objet, et c'est la classe réelle de l'objet (`Snake` ou `Food`) qui décide de ce qui se passe, sans que `Game` ait à tester son type.
-
-**4. Pourquoi `Food.update()` existe-t-elle si Food est immobile ?**
-Pour respecter l'interface commune d'`Entity`. `Game` peut ainsi appeler `update` sur toutes les entités sans cas particulier. `Food` hérite simplement de la version d'`Entity`, qui ne fait rien. Si un jour la nourriture devait bouger ou disparaître après un délai, il suffirait de redéfinir cette méthode.
-
-**5. Quelles responsabilités sont factorisées par MovingEntity ?**
-Tout ce qui concerne une entité qui se déplace sur la grille : la direction (`_dx`, `_dy`, initialisée vers la droite), la validation d'un changement de direction, et les réglages communs aux entités mobiles (taille de case, vitesse). Une autre entité mobile (un ennemi par exemple) pourrait en hériter sans dupliquer ce code.
-
-**6. Pourquoi `CELL_SIZE` et `DEFAULT_SPEED` sont-ils des attributs de classe ?**
-Parce que ces valeurs sont les mêmes pour toutes les entités : la grille est unique et le jeu a une seule vitesse. Avec un attribut de classe, la valeur est stockée une seule fois et partagée par toutes les instances. Si on la change avec une méthode de classe avant de créer le jeu, toutes les entités la voient. Un attribut d'instance permettrait à deux entités d'avoir des tailles de case différentes, ce qui n'a pas de sens sur une même grille.
-
-**7. Donnez un exemple de valeur refusée par `set_cell_size()`.**
-`set_cell_size(30)` est refusée : 600 est divisible par 30, mais pas 400 (400 / 30 = 13,33), donc la grille ne tomberait pas juste. Sont aussi refusées : `4` et `60` (hors de l'intervalle 5–50), `20.0` ou `"20"` (pas un entier).
-
-**8. Pourrait-on éviter l'héritage ici ? Expliquez le compromis.**
-Oui. On pourrait se reposer sur le *duck typing* (il suffit que `Snake` et `Food` aient chacun `update` et `draw`), ou utiliser la composition (un objet `Movement` contenu dans `Snake`). L'héritage rend l'interface commune explicite et évite de dupliquer le code de direction, mais il crée un couplage fort : modifier `Entity` ou `MovingEntity` impacte toutes les sous-classes, et la hiérarchie est plus rigide si les besoins changent. Pour un petit jeu comme celui-ci, l'héritage reste simple et lisible. La composition devient plus intéressante quand les comportements se combinent (une entité qui bouge *et* tire *et* clignote, par exemple).
+### 1
+Les rôles de Snake, Food et Game sont assez explicite snake herite de Entity ce que permet de créer le fonctionnement du serpent. Food herite aussi de Entity et sert a créer les differente fonctionnalité de la nouriture. Enfin Game permet de recueillir tout les mcanique de jeu en utilisant les autres class.
 
 ## Sources
 

@@ -1,98 +1,124 @@
 import pygame
-from settings import GRID_HEIGHT, GRID_WIDTH, WITDH, HEIGHT, DEFAULT_SPEED
+from settings import GRID_HEIGHT, GRID_WIDTH, WIDTH, HEIGHT, DEFAULT_SPEED
 from entities.Food import Food
 from entities.Snake import Snake
-
 
 
 class Game:
     def __init__(self) -> None:
         pygame.init()
-        self.screen = pygame.display.set_mode((WITDH, HEIGHT))
+        self.__screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption('SNAKE')
-        self.clock = pygame.time.Clock()
+        self.__clock = pygame.time.Clock()
 
-        self.running = True
+        self.__running = True
 
-        self.tilte_font = pygame.font.Font('font/daydream_3/Daydream DEMO.otf', 32)
-        self.text_font = pygame.font.Font('font/consola_mono/ConsolaMono-Book.ttf', 16)
+        self.__tilte_font = pygame.font.Font('font/daydream_3/Daydream DEMO.otf', 32)
+        self.__text_font = pygame.font.Font('font/consola_mono/ConsolaMono-Book.ttf', 16)
 
-        self.gameover_text = self.tilte_font.render('Game Over', True, (255, 255, 255))
-        self.victory_text = self.tilte_font.render('Victoire', True, (255, 255, 255))
-        self.text = self.text_font.render('Appuyer sur Y pour recommencer ou N pour quitter', True, (255, 255, 255))
+        self.__gameover_text = self.__tilte_font.render('Game Over', True, (255, 255, 255))
+        self.__victory_text = self.__tilte_font.render('Victoire', True, (255, 255, 255))
+        self.__text = self.__text_font.render('Appuyer sur Y pour recommencer ou N pour quitter', True, (255, 255, 255))
 
-        self.gameover_rect = self.gameover_text.get_rect(center=(WITDH // 2, HEIGHT // 2))
-        self.victory_rect = self.victory_text.get_rect(center=(WITDH // 2, HEIGHT // 2))
-        self.text_rect = self.text.get_rect(center=(WITDH // 2 , HEIGHT // 2 + 40))
+        self.__gameover_rect = self.__gameover_text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+        self.__victory_rect = self.__victory_text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+        self.__text_rect = self.__text.get_rect(center=(WIDTH // 2 , HEIGHT // 2 + 40))
         
-        self.reset()
+        self.__reset()
     
-    def reset(self):
-        self.score = 0
-        self.snake = Snake(GRID_WIDTH // 2, GRID_HEIGHT // 2)
-        self.food = Food()
-        self.food.respawn(self.snake.body())
-        self.entities = [self.food, self.snake]
-        self.life = True
-        self.victory = False
+    def __reset(self):
+        self.__score = 0
+        self.__snake = Snake(GRID_WIDTH // 2, GRID_HEIGHT // 2)
+        self.__food = Food()
+        self.__food.respawn(self.__snake.body())
+        self.__entities = [self.__food, self.__snake]
+        self.__life = True
+        self.__victory = False
 
+    def score(self):
+        return self.__score
 
-    def draw(self):
+    def is_alive(self):
+        return self.__life
+
+    def is_victory(self):
+        return self.__victory
+
+    def is_running(self):
+        return self.__running
+    
+    def snake(self):
+        return self.__snake
+    
+    def food(self):
+        return self.__food
+    
+    def lose(self):
+        self.__life = False
+    
+    def add_point(self):
+        self.__score += 1
+    
+    def win(self):
+        self.__victory = True
+    
+
+    def __draw(self):
 
         if self.is_playing():
-            self.screen.fill((0, 0, 0))
-            for e in self.entities:
-                e.draw(self.screen)
-        elif self.victory:
-            self.screen.blit(self.victory_text, self.victory_rect)
-            self.screen.blit(self.text, self.text_rect)
+            self.__screen.fill((0, 0, 0))
+            for e in self.__entities:
+                e._draw(self.__screen)
+        elif self.__victory:
+            self.__screen.blit(self.__victory_text, self.__victory_rect)
+            self.__screen.blit(self.__text, self.__text_rect)
         else:
-            self.screen.blit(self.gameover_text, self.gameover_rect)
-            self.screen.blit(self.text, self.text_rect)
+            self.__screen.blit(self.__gameover_text, self.__gameover_rect)
+            self.__screen.blit(self.__text, self.__text_rect)
         
-        score = self.text_font.render(f"Score : {self.score}", True, (255, 255, 255))
-        self.screen.blit(score, (10, 10))
+        score = self.__text_font.render(f"Score : {self.__score}", True, (255, 255, 255))
+        self.__screen.blit(score, (10, 10))
 
         pygame.display.flip()
 
 
     def is_playing(self):
-        return self.life and not self.victory
+        return self.__life and not self.__victory
 
 
-    def handle_events(self):
+    def _handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                self.running = False
+                self.__running = False
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
-                    self.running = False
+                    self.__running = False
                 elif self.is_playing():
                     if event.key == pygame.K_z or event.key == pygame.K_UP:
-                        self.snake.set_direction(0, -1)
+                        self.__snake.set_direction(0, -1)
                     elif event.key == pygame.K_q or event.key == pygame.K_LEFT:
-                        self.snake.set_direction(-1, 0)
+                        self.__snake.set_direction(-1, 0)
                     elif event.key == pygame.K_s or event.key == pygame.K_DOWN:
-                        self.snake.set_direction(0, 1)
+                        self.__snake.set_direction(0, 1)
                     elif event.key == pygame.K_d or event.key == pygame.K_RIGHT:
-                        self.snake.set_direction(1, 0)
+                        self.__snake.set_direction(1, 0)
                 else:
                     if event.key == pygame.K_y:
-                        self.reset()
+                        self.__reset()
                     elif event.key == pygame.K_n:
-                        self.running = False
+                        self.__running = False
     
     
-    def update(self):
+    def _update(self):
         if self.is_playing():
-            for e in self.entities:
-                e.update(self)
+            for e in self.__entities:
+                e._update(self)
     
     
     def run(self):
-        while self.running:
-            self.handle_events()
-            self.update()
-            self.draw()
-            self.clock.tick(DEFAULT_SPEED)
+        while self.__running:
+            self._handle_events()
+            self._update()
+            self.__draw()
+            self.__clock.tick(DEFAULT_SPEED)
         pygame.quit()
