@@ -1,5 +1,6 @@
 import pygame
-from settings import GRID_HEIGHT, GRID_WIDTH, WIDTH, HEIGHT, DEFAULT_SPEED
+from settings import GRID_HEIGHT, GRID_WIDTH
+from entities.MovingEntity import MovingEntity
 from entities.Food import Food
 from entities.Snake import Snake
 
@@ -7,7 +8,11 @@ from entities.Snake import Snake
 class Game:
     def __init__(self) -> None:
         pygame.init()
-        self.__screen = pygame.display.set_mode((WIDTH, HEIGHT))
+
+        self.__width = MovingEntity.CELL_SIZE * GRID_WIDTH
+        self.__height = MovingEntity.CELL_SIZE * GRID_HEIGHT
+        self.__screen = pygame.display.set_mode((self.__width , self.__height))
+        
         pygame.display.set_caption('SNAKE')
         self.__clock = pygame.time.Clock()
 
@@ -20,9 +25,9 @@ class Game:
         self.__victory_text = self.__tilte_font.render('Victoire', True, (255, 255, 255))
         self.__text = self.__text_font.render('Appuyer sur Y pour recommencer ou N pour quitter', True, (255, 255, 255))
 
-        self.__gameover_rect = self.__gameover_text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-        self.__victory_rect = self.__victory_text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-        self.__text_rect = self.__text.get_rect(center=(WIDTH // 2 , HEIGHT // 2 + 40))
+        self.__gameover_rect = self.__gameover_text.get_rect(center=(self.__width // 2, self.__height // 2))
+        self.__victory_rect = self.__victory_text.get_rect(center=(self.__width // 2, self.__height // 2))
+        self.__text_rect = self.__text.get_rect(center=(self.__width // 2 , self.__height // 2 + 40))
         
         self.__reset()
     
@@ -120,5 +125,5 @@ class Game:
             self._handle_events()
             self._update()
             self.__draw()
-            self.__clock.tick(DEFAULT_SPEED)
+            self.__clock.tick(MovingEntity.DEFAULT_SPEED)
         pygame.quit()

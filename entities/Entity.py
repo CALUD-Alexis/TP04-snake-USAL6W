@@ -1,5 +1,4 @@
 import pygame
-from settings import CELL_SIZE
 
 
 class Entity:
@@ -12,5 +11,7 @@ class Entity:
         pass
 
     def _draw(self, screen):
-        cell = pygame.Rect(self._x * CELL_SIZE, self._y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
+        from entities.MovingEntity import MovingEntity  # import local pour éviter l'import circulaire
+        size = MovingEntity.CELL_SIZE
+        cell = pygame.Rect(self._x * size, self._y * size, size, size)
         pygame.draw.rect(screen, self._color, cell)

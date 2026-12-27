@@ -1,6 +1,6 @@
 import pygame
 from entities.MovingEntity import MovingEntity
-from settings import CELL_SIZE, GRID_HEIGHT, GRID_WIDTH
+from settings import GRID_HEIGHT, GRID_WIDTH
 
 class Snake(MovingEntity):
     def __init__(self, x, y):
@@ -54,5 +54,5 @@ class Snake(MovingEntity):
     
     def _draw(self, screen):
         for x, y in self.__body:
-            cell = pygame.Rect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
+            cell = pygame.Rect(x * self.CELL_SIZE, y * self.CELL_SIZE, self.CELL_SIZE, self.CELL_SIZE)
             pygame.draw.rect(screen, self._color, cell)

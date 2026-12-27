@@ -82,25 +82,32 @@ Ce qui est testé (17 tests) :
 - état stable après GAME OVER ;
 - fermeture propre (événement QUIT, touche Échap) et redémarrage avec Y.
 
-## Limites
-
-- Les positions sont stockées en **coordonnées de grille** (une case = 1) et converties en pixels au moment de dessiner. Le sujet prévoit des positions en pixels (coin supérieur gauche de la case).
-- `CELL_SIZE` et `DEFAULT_SPEED` sont des constantes de `settings.py`, pas encore des attributs de classe de `MovingEntity`. Les méthodes de réglage `set_cell_size` / `set_speed` ne sont pas implémentées.
-- `set_direction` ne lève pas de `ValueError` sur une direction invalide et ne renvoie pas de booléen. Le demi-tour est aussi refusé quand le serpent ne fait qu'un segment.
-- Le serpent démarre avec une croissance en attente de 2 segments.
-- Le jeu doit être lancé depuis la racine du projet (chemins relatifs des polices).
-
-## Améliorations possibles
-
-- Passer aux positions en pixels et déplacer les réglages dans `MovingEntity` (attributs de classe + méthodes de classe validées).
-- Respecter le contrat complet de `set_direction` (`ValueError`, `True` / `False`).
-- Chemins de polices construits à partir de `__file__`.
-- Bonus : pause, grille affichée, écran de menu, obstacles, meilleur score.
-
 ## Réponses aux questions
 
 ### 1
-Les rôles de Snake, Food et Game sont assez explicite snake herite de Entity ce que permet de créer le fonctionnement du serpent. Food herite aussi de Entity et sert a créer les differente fonctionnalité de la nouriture. Enfin Game permet de recueillir tout les mcanique de jeu en utilisant les autres class.
+Les rôles de Snake, Food et Game sont assez explicites. Snake hérite d'Entity, ce qui permet de créer le fonctionnement du serpent. Food hérite aussi d'Entity et sert à créer les différentes fonctionnalités de la nourriture. Enfin, Game permet de regrouper toutes les mécaniques du jeu en utilisant les autres classes.
+
+### 2
+Si, dans main.py, je veux faire `test = game.snake().__body`, ça ne marchera pas et j'aurai une erreur, car body est privé grâce au `__`.
+
+### 3
+L'interface partagée entre Food et Snake est la classe Entity. Le polymorphisme porte sur les méthodes update et draw.
+
+### 4
+Car Food hérite de la classe Entity, qui possède une méthode update.
+
+### 5
+MovingEntity sert à définir une direction pour une Entity.
+
+### 6
+Car DEFAULT_SPEED et CELL_SIZE sont des variables propres à une Entity.
+
+### 7
+On pourrait utiliser `-5` comme valeur pour obtenir un refus : il faut un entier positif.
+
+### 8
+Oui, on pourrait, mais ce serait contre-productif. Ça permet de ne pas dupliquer le code, d'avoir une bonne structure et qu'elle soit claire.
+
 
 ## Sources
 
