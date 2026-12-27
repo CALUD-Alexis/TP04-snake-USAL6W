@@ -8,6 +8,7 @@ USAL6W – Programmation orientée objet – IPST-CNAM 2026-2027
   Pendant tout le développement, j'ai utilisé une IA (Claude) comme support : je lui posais des
   questions (fonctionnement de Pygame, gestion des événements, collisions, organisation des classes),
   puis j'écrivais et j'adaptais le code moi-même.
+- **Commentaires du code** (docstrings des classes et des fonctions dans `main.py`, `settings.py`
 - **Tests** (`tests/test_snake.py`) : générés par IA. Le fichier est marqué par `####### CODE IA #######`.
 - **Ce README** : rédigé avec l'aide de l'IA.
 

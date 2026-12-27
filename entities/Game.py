@@ -6,7 +6,14 @@ from entities.Snake import Snake
 
 
 class Game:
+    """Contrôleur principal du jeu.
+
+    Initialise Pygame, contient le serpent et la nourriture (composition),
+    gère la boucle de jeu, le score et les états (partie en cours, perdue, gagnée).
+    """
+
     def __init__(self) -> None:
+        """Initialise Pygame, la fenêtre, les polices, les textes de fin, puis lance une partie."""
         pygame.init()
 
         self.__width = MovingEntity.CELL_SIZE * GRID_WIDTH
@@ -32,6 +39,7 @@ class Game:
         self.__reset()
     
     def __reset(self):
+        """Remet le jeu à zéro : score, nouveau serpent, nouvelle nourriture et états."""
         self.__score = 0
         self.__snake = Snake(GRID_WIDTH // 2, GRID_HEIGHT // 2)
         self.__food = Food()
@@ -41,34 +49,44 @@ class Game:
         self.__victory = False
 
     def score(self):
+        """Renvoie le score actuel."""
         return self.__score
 
     def is_alive(self):
+        """Renvoie True tant que le serpent n'a rien touché."""
         return self.__life
 
     def is_victory(self):
+        """Renvoie True si la grille a été remplie."""
         return self.__victory
 
     def is_running(self):
+        """Renvoie True tant que le jeu n'a pas été quitté."""
         return self.__running
     
     def snake(self):
+        """Renvoie le serpent de la partie."""
         return self.__snake
     
     def food(self):
+        """Renvoie la nourriture de la partie."""
         return self.__food
     
     def lose(self):
+        """Termine la partie par un GAME OVER."""
         self.__life = False
     
     def add_point(self):
+        """Ajoute un point au score."""
         self.__score += 1
     
     def win(self):
+        """Termine la partie par une victoire."""
         self.__victory = True
     
 
     def __draw(self):
+        """Dessine l'écran : les entités pendant la partie, sinon le message de fin, puis le score."""
 
         if self.is_playing():
             self.__screen.fill((0, 0, 0))
@@ -88,10 +106,17 @@ class Game:
 
 
     def is_playing(self):
+        """Renvoie True si la partie est en cours (ni perdue, ni gagnée)."""
         return self.__life and not self.__victory
 
 
     def _handle_events(self):
+        """Traite les événements clavier et fenêtre.
+
+        Pendant la partie : flèches ou Z/Q/S/D pour diriger le serpent.
+        En fin de partie : Y pour recommencer, N pour quitter.
+        Échap ou fermeture de la fenêtre : quitter.
+        """
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.__running = False
@@ -115,12 +140,14 @@ class Game:
     
     
     def _update(self):
+        """Met à jour toutes les entités si la partie est en cours."""
         if self.is_playing():
             for e in self.__entities:
                 e._update(self)
     
     
     def run(self):
+        """Lance la boucle principale (événements, mise à jour, affichage) jusqu'à la fermeture."""
         while self.__running:
             self._handle_events()
             self._update()
